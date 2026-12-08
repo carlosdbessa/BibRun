@@ -1,0 +1,92 @@
+:root {
+  --bg: #f7f7f5;
+  --card: #ffffff;
+  --ink: #1d1d1b;
+  --muted: #6b6b66;
+  --line: #e4e4df;
+  --accent: #d9480f;
+  --green: #2b8a3e;
+  --blue: #1c64b8;
+  --amber: #b26a00;
+  --gold: #9c7a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --card: #1e1e1c;
+    --ink: #eeeeea;
+    --muted: #a3a39c;
+    --line: #33332f;
+    --accent: #ff8a4c;
+    --green: #69db7c;
+    --blue: #74b4ff;
+    --amber: #ffc078;
+    --gold: #ffd43b;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.topbar-inner { display: flex; align-items: center; gap: 20px; height: 56px; }
+.brand { font-weight: 800; font-size: 20px; color: var(--ink); letter-spacing: -0.02em; }
+.brand span { color: var(--accent); }
+.topsearch { margin-left: auto; }
+.topsearch input, .bigsearch input {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 8px; padding: 8px 12px; font: inherit; width: 240px;
+}
+.bigsearch { display: flex; gap: 8px; margin: 18px 0 8px; }
+.bigsearch input { width: 100%; max-width: 520px; padding: 12px 14px; font-size: 17px; }
+button, .btn {
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+
+main { padding: 28px 20px 40px; }
+h1 { font-size: 30px; letter-spacing: -0.02em; margin: 8px 0 4px; }
+h2 { font-size: 18px; margin: 32px 0 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.hero { padding: 24px 0 8px; }
+.hero p { max-width: 620px; color: var(--muted); font-size: 17px; margin: 6px 0 0; }
+.stats { display: flex; gap: 28px; margin-top: 18px; }
+.stats b { font-size: 22px; display: block; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.mark { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.mark .dist { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.mark .time { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.mark .sub { font-size: 12px; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; background: var(--card); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.badge-green { color: var(--green); }
+.badge-blue { color: var(--blue); }
+.badge-amber { color: var(--amber); }
+.badge-gold { color: var(--gold); }
+.badge-grey { color: var(--muted); }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+.filters { display: flex; gap: 8px; margin: 12px 0; }
+.filters a { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
+.filters a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.notice { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 14px 16px; color: var(--muted); }
+.footer { color: var(--muted); font-size: 13px; padding-bottom: 40px; }
+@media (max-width: 640px) {
+  .topsearch input { width: 140px; }
+  .hide-sm { display: none; }
+}

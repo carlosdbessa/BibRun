@@ -1,0 +1,44 @@
+name: Importar prova EventSport
+
+# Corre à mão em Actions → "Importar prova EventSport" → Run workflow.
+# Requer o secret DATABASE_URL (Settings → Secrets and variables → Actions) e,
+# opcionalmente, a variable CONTACT_EMAIL (vai no User-Agent dos pedidos).
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:    { description: "URL da prova (ex.: https://69voltaparanhos.eventsport.run)", required: true }
+      race_id:     { description: "race_id", required: true, default: "1" }
+      checkpoint_id: { description: "checkpoint_id (chegada)", required: true, default: "2" }
+      series:      { description: "Série (ex.: Volta a Paranhos)", required: true }
+      event:       { description: "Edição (ex.: 69ª Volta a Paranhos)", required: true }
+      date:        { description: "Data AAAA-MM-DD", required: true }
+      city:        { description: "Cidade", required: false }
+      race:        { description: "Nome da prova (ex.: Corrida 10 km)", required: true }
+      distance:    { description: "Distância em metros", required: true, default: "10000" }
+      homologation:
+        description: "Homologação"
+        required: true
+        default: desconhecido
+        type: choice
+        options: [desconhecido, fpa, wa_label, nao_homologada]
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ingest } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Importar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+        run: |
+          python -m ingest eventsport "${{ inputs.base_url }}" \
+            --race-id "${{ inputs.race_id }}" --checkpoint-id "${{ inputs.checkpoint_id }}" \
+            --series "${{ inputs.series }}" --event "${{ inputs.event }}" --date "${{ inputs.date }}" \
+            --city "${{ inputs.city }}" --race "${{ inputs.race }}" --distance "${{ inputs.distance }}" \
+            --homologation "${{ inputs.homologation }}"
