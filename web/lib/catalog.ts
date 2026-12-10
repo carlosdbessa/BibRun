@@ -69,10 +69,15 @@ export async function saveClaims(athleteName: string, claims: { c: number; h: Hi
       const [series] = await tx<{ id: number }[]>`
         INSERT INTO series (name, slug) VALUES (${seriesName}, ${slugify(seriesName)})
         ON CONFLICT (slug) DO UPDATE SET name = series.name RETURNING id`;
-      const [event] = await tx<{ id: number }[]>`
-        INSERT INTO event (series_id, name, slug, event_date, city, platform_id, source_url)
-        VALUES (${series.id}, ${cat.event_name}, ${`${slugify(cat.event_name)}-${date}`}, ${date}, ${cat.city}, ${cat.platform_id}, ${cat.url})
-        ON CONFLICT (slug) DO UPDATE SET source_url = COALESCE(event.source_url, EXCLUDED.source_url) RETURNING id`;
+      // A mesma série no mesmo dia é a mesma edição, venha ela de onde vier (importação, pesquisa, link colado).
+      let [event] = await tx<{ id: number }[]>`
+        SELECT id FROM event WHERE series_id = ${series.id} AND event_date = ${date} ORDER BY id LIMIT 1`;
+      if (!event) {
+        [event] = await tx<{ id: number }[]>`
+          INSERT INTO event (series_id, name, slug, event_date, city, platform_id, source_url)
+          VALUES (${series.id}, ${cat.event_name}, ${`${slugify(cat.event_name)}-${date}`}, ${date}, ${cat.city}, ${cat.platform_id}, ${cat.url})
+          ON CONFLICT (slug) DO UPDATE SET source_url = COALESCE(event.source_url, EXCLUDED.source_url) RETURNING id`;
+      }
       const [race] = await tx<{ id: number }[]>`
         INSERT INTO race (event_id, name, distance_m, distance_class, surface, homologation, source_url)
         VALUES (${event.id}, ${cat.race_name}, ${cat.distance_m}, ${distanceClass(cat.distance_m)}, ${cat.surface},
