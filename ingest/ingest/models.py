@@ -22,6 +22,18 @@ class RaceMeta:
 
 
 @dataclass
+class FetchResult:
+    """O que um conector devolve: resultados + o que conseguiu saber sobre a prova.
+    'hints' pode ter: event_name, event_date (date), city, race_name, distance_m.
+    O que vier na linha de comandos tem prioridade sobre os hints."""
+    rows: list["ResultRow"]
+    hints: dict = field(default_factory=dict)
+    source_url: str | None = None
+    source_key: str | None = None
+    requests: int = 0
+
+
+@dataclass
 class ResultRow:
     name: str
     bib: str | None = None

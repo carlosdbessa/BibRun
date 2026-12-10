@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand">
               Bib<span>Run</span>
             </Link>
+            <Link href="/procurar" className="toplink">Encontrar as minhas provas</Link>
             <form action="/pesquisa" className="topsearch">
               <input name="q" placeholder="Procurar atleta…" aria-label="Procurar atleta" minLength={3} />
             </form>

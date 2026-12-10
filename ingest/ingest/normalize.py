@@ -21,7 +21,8 @@ def norm_name(name: str) -> str:
 def display_name(name: str) -> str:
     """'JOÃO DA SILVA' -> 'João da Silva'. Mantém nomes que já vêm em capitalização mista."""
     name = _SPACES.sub(" ", (name or "").strip())
-    if name and (name.isupper() or name.islower()):
+    letters = re.sub(r"[ªº]", "", name)
+    if name and (letters.isupper() or letters.islower()):
         small = {"da", "de", "do", "das", "dos", "e"}
         parts = [p.lower() if p.lower() in small and i > 0 else p.capitalize()
                  for i, p in enumerate(name.split(" "))]
@@ -78,10 +79,23 @@ def classify_distance(distance_m: int) -> str:
     return "OTHER"
 
 
+def gender_from_category(category: str | None) -> str | None:
+    """'Vet 40 - FEM' -> F, 'SEN M' -> M, 'M35' -> M, 'JunSen F' -> F, 'F17' -> F."""
+    if not category:
+        return None
+    s = strip_accents(category).upper().strip()
+    if re.search(r"\b(FEM|FEMININO|FEMININA|FEMALE|SENHORAS)\b", s):
+        return "F"
+    if re.search(r"\b(MASC|MASCULINO|MASCULINA|MALE|HOMENS)\b", s):
+        return "M"
+    m = re.search(r"(?:^|[\s\-_])([MF])\.?$", s) or re.match(r"^([MF])\d", s) or re.match(r"^([MF])[\s\-_]", s)
+    return m.group(1) if m else None
+
+
 def normalize_gender(value) -> str | None:
     s = strip_accents(str(value or "")).strip().upper()
-    if s in {"M", "MASC", "MASCULINO", "MALE", "H", "HOMEM"}:
+    if s in {"M", "MASC", "MASCULINO", "MASCULINA", "MALE", "H", "HOMEM"}:
         return "M"
-    if s in {"F", "FEM", "FEMININO", "FEMALE", "MULHER"}:
+    if s in {"F", "FEM", "FEMININO", "FEMININA", "FEMALE", "MULHER"}:
         return "F"
     return None

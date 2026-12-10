@@ -86,6 +86,29 @@ O workflow `Importar prova EventSport` corre o importador no GitHub Actions, sem
 Configurar o secret `DATABASE_URL` e a variable `CONTACT_EMAIL` no repositório e depois
 *Actions → Importar prova EventSport → Run workflow*.
 
+## Conectores disponíveis
+
+| Plataforma | Comando | O que passar |
+|---|---|---|
+| EventSport | `eventsport` | URL `https://<prova>.eventsport.run` + `--race-id`/`--checkpoint-id` |
+| Xistarca e outras (Timingsense/Sportmaniacs) | `timingsense` | URL da classificação (com o UUID) — `--listar` mostra as provas |
+| SincTime | `sinctime` | URL `.../evento/<ID>/resultados-live` — `--listar` |
+| WaitAStart | `waitastart` | URL `https://waitastart.com/resultados/<slug>/` — `--listar` |
+| Runporto | `runporto` | URL `.../<edicao>/resultados/` |
+| Recorde Pessoal | `recordepessoal` | URL `.../resultados?class=<ID>` |
+| Qualquer outra | `csv` | ficheiro CSV |
+
+Não implementados: **Lap2Go** (a API exige uma chave de cliente — pedir acesso à Lap2Go),
+**StopAndGo** (bloqueia acesso automático — só com parceria) e **ACorrer** (classificações por
+género/percurso só via interação Livewire — pedir exportação ou usar CSV).
+
+Os dados da prova (nome, data, distância) são preenchidos automaticamente quando a plataforma os dá;
+o que passares na linha de comandos tem prioridade. Começa sempre com `--dry-run`.
+Todos os conectores esperam `--delay` segundos entre pedidos (por omissão 1 s).
+
+Base de dados já criada antes destes conectores? Corre uma vez:
+`psql "$DATABASE_URL" -f db/migrations/002_plataformas.sql`
+
 ## Regras que o código já cumpre
 
 - **Sem datas de nascimento.** A API da EventSport devolve `date` (nascimento) e `age`; o conector

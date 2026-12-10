@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "tsx tests/platforms.test.ts"
   },
   "dependencies": {
     "next": "16.5.1",
+    "node-html-parser": "^7.1.0",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -17,6 +19,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

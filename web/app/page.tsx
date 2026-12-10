@@ -15,10 +15,11 @@ export default async function Home() {
           Procura o teu nome e vê o teu histórico de provas em Portugal e as tuas melhores marcas por distância,
           separadas entre provas homologadas e não homologadas.
         </p>
-        <form action="/pesquisa" className="bigsearch">
-          <input name="q" placeholder="Nome do atleta (mín. 3 letras)" minLength={3} required />
-          <button type="submit">Procurar</button>
+        <form action="/procurar" className="bigsearch">
+          <input name="nome" placeholder="O teu nome (ex.: Carlos Bessa)" minLength={5} required />
+          <button type="submit">Encontrar as minhas provas</button>
         </form>
+        <p className="muted small">Procuramos o teu nome nas classificações oficiais e só guardamos as provas que confirmares.</p>
         <div className="stats">
           <div><b>{stats.results.toLocaleString("pt-PT")}</b><span className="muted small">resultados</span></div>
           <div><b>{stats.athletes.toLocaleString("pt-PT")}</b><span className="muted small">atletas</span></div>

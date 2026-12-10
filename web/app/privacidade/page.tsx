@@ -14,6 +14,11 @@ export default function Privacy() {
         género, escalão, clube, posição e tempos. <b>Não recolhemos nem guardamos datas de nascimento</b>, contactos ou
         outros dados pessoais.
       </p>
+      <h2>Só o que confirmares</h2>
+      <p>
+        Quando procuras o teu nome, consultamos as classificações nesse momento e <b>não guardamos nada</b> dessa pesquisa.
+        Só ficam guardadas as provas que marcares como tuas, no teu perfil.
+      </p>
       <h2>De onde vêm</h2>
       <p>
         Cada resultado tem um link para a classificação oficial de origem. As entidades de cronometragem foram
