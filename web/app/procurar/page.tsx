@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { catalogRaces, catalogStats } from "@/lib/catalog";
+import { catalogRaces, catalogStats, MAX_SEARCH } from "@/lib/catalog";
 import { signClaim } from "@/lib/claim";
 import { searchRaces, SUPPORTED_SITES } from "@/lib/platforms";
 import { formatDate, formatMs, HOMOLOGATION } from "@/lib/format";
@@ -30,11 +30,16 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
 
   let results: Awaited<ReturnType<typeof searchRaces>> = [];
   let searched = 0;
+  let truncated = false;
   if (validName) {
-    const races = await catalogRaces({ year: sp.ano, distance: sp.d, only });
+    const all = await catalogRaces({ year: sp.ano, distance: sp.d, only });
+    truncated = all.length > MAX_SEARCH;
+    const races = all.slice(0, MAX_SEARCH);
     searched = races.length;
-    results = (await searchRaces(races, nome)).filter((r) => r.hits.length > 0 || (only && r.error));
+    results = (await searchRaces(races, nome, 6)).filter((r) => r.hits.length > 0 || (only && r.error));
   }
+  const firstYear = stats.first ? new Date(stats.first).getFullYear() : new Date().getFullYear();
+  const years = Array.from({ length: new Date().getFullYear() - firstYear + 1 }, (_, i) => new Date().getFullYear() - i);
   const t = Date.now();
 
   return (
@@ -54,7 +59,7 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
         </select>
         <select name="ano" defaultValue={sp.ano ?? ""} aria-label="Ano">
           <option value="">Todos os anos</option>
-          {Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i).map((y) => (
+          {years.map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
         </select>
@@ -71,6 +76,11 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
               ? `Não encontrámos "${nome}" nas ${searched} provas pesquisadas`
               : `Encontrámos "${nome}" em ${results.length} prova(s)`}
           </h2>
+          {truncated && (
+            <p className="notice">
+              Pesquisámos as {searched} provas mais recentes. Escolhe a distância ou o ano para procurar também nas mais antigas.
+            </p>
+          )}
           {results.length > 0 && (
             <form action={saveSelected}>
               <input type="hidden" name="nome" value={nome} />

@@ -2,6 +2,9 @@ import { sql } from "./db";
 import type { CatalogRace, Hit } from "./platforms/common";
 import { displayName, normName, slugify } from "./platforms/common";
 
+/** Máximo de provas consultadas numa pesquisa (cada uma é um pedido à plataforma). */
+export const MAX_SEARCH = 150;
+
 export async function catalogRaces(opts: { year?: string | null; distance?: string | null; only?: number | null }) {
   const year = opts.year && /^\d{4}$/.test(opts.year) ? Number(opts.year) : null;
   const dist = opts.distance && /^\d+$/.test(opts.distance) ? Number(opts.distance) : null;
@@ -15,7 +18,7 @@ export async function catalogRaces(opts: { year?: string | null; distance?: stri
       AND (${year}::int IS NULL OR extract(year FROM event_date) = ${year}::int)
       AND (${dist}::int IS NULL OR abs(distance_m - ${dist}::int) <= greatest(150, ${dist}::int * 0.03))
     ORDER BY event_date DESC
-    LIMIT 80`;
+    LIMIT ${MAX_SEARCH + 1}`;
 }
 
 export async function catalogStats() {
