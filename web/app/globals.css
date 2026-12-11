@@ -110,3 +110,13 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .toplink { margin-left: auto; font-weight: 600; font-size: 14px; }
 .toplink + .topsearch { margin-left: 0; }
 @media (max-width: 640px) { .toplink { font-size: 13px; } .topsearch { display: none; } }
+
+.notice.ok { border-style: solid; border-color: #2e7d32; color: #1b5e20; }
+.notice p { margin: 4px 0; }
+.narrow { max-width: 520px; }
+.stack { display: grid; gap: 12px; margin: 16px 0; }
+.stack label { display: grid; gap: 6px; font-weight: 600; }
+.stack input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.toplink.account { font-weight: 700; }

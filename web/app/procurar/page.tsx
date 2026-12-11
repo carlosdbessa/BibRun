@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { athleteOfUser, currentUser } from "@/lib/auth";
 import { catalogRaces, catalogRacesByIds, catalogStats, MAX_SEARCH } from "@/lib/catalog";
 import { signClaim } from "@/lib/claim";
 import { searchGlobal, searchRaces, SUPPORTED_SITES } from "@/lib/platforms";
@@ -23,6 +24,8 @@ const ERRORS: Record<string, string> = {
 
 export default async function Procurar({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  const user = await currentUser();
+  const mine = user ? await athleteOfUser(user.id) : null;
   const nome = (sp.nome ?? "").trim().replace(/\s+/g, " ");
   const validName = nome.split(" ").filter((w) => w.length > 1).length >= 2;
   const only = sp.so && /^\d+$/.test(sp.so) ? Number(sp.so) : null;
@@ -141,6 +144,13 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
                 ligados à classificação oficial de cada prova.
               </p>
               <button type="submit">Guardar as provas marcadas no meu perfil</button>
+              <p className="muted small">
+                {!user
+                  ? "Para guardar vais entrar com o teu email (recebes um link, sem password)."
+                  : mine
+                    ? `Vão para o teu perfil: ${mine.display_name}.`
+                    : `Vais criar o teu perfil, ligado a ${user.email}.`}
+              </p>
             </form>
           )}
         </>

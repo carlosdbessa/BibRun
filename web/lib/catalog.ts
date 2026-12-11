@@ -70,20 +70,36 @@ function distanceClass(m: number): string {
 }
 
 /** Grava os resultados confirmados pelo atleta. Devolve o slug do perfil. */
-export async function saveClaims(athleteName: string, claims: { c: number; h: Hit }[]): Promise<string> {
+export type SaveOutcome = { slug: string; saved: number; taken: number };
+
+/**
+ * Guarda as provas confirmadas no perfil ligado à conta (userId).
+ * Perfil: o da conta; se ainda não houver, adota um perfil por reclamar com o mesmo nome, ou cria um novo.
+ * Um resultado que já pertence ao perfil de OUTRA conta não muda de dono (conta para "taken").
+ */
+export async function saveClaims(userId: string, athleteName: string, claims: { c: number; h: Hit }[]): Promise<SaveOutcome> {
   return sql.begin(async (tx) => {
     const key = normName(athleteName);
-    let [athlete] = await tx<{ id: number; slug: string }[]>`
-      SELECT id, slug FROM athlete WHERE name_norm = ${key} AND NOT hidden ORDER BY claimed DESC, id LIMIT 1`;
+    let [athlete] = await tx<{ id: number; slug: string }[]>`SELECT id, slug FROM athlete WHERE user_id = ${userId}`;
+    if (!athlete) {
+      [athlete] = await tx<{ id: number; slug: string }[]>`
+        UPDATE athlete SET user_id = ${userId}, claimed = true
+        WHERE id = (SELECT id FROM athlete WHERE name_norm = ${key} AND user_id IS NULL AND NOT hidden
+                    ORDER BY claimed DESC, id LIMIT 1 FOR UPDATE)
+        RETURNING id, slug`;
+    }
     if (!athlete) {
       const base = slugify(athleteName) || "atleta";
       let slug = base;
       for (let n = 2; (await tx`SELECT 1 FROM athlete WHERE slug = ${slug}`).length; n++) slug = `${base}-${n}`;
       const gender = claims.map((c) => c.h.gender).find(Boolean) ?? null;
       [athlete] = await tx<{ id: number; slug: string }[]>`
-        INSERT INTO athlete (display_name, name_norm, gender, slug) VALUES (${displayName(athleteName)}, ${key}, ${gender}, ${slug})
+        INSERT INTO athlete (display_name, name_norm, gender, slug, user_id, claimed)
+        VALUES (${displayName(athleteName)}, ${key}, ${gender}, ${slug}, ${userId}, true)
         RETURNING id, slug`;
     }
+    let saved = 0;
+    let taken = 0;
     for (const { c, h } of claims) {
       const [cat] = await tx<(CatalogRace & { platform_id: number })[]>`
         SELECT rc.*, sp.id AS platform_id FROM race_catalog rc JOIN source_platform sp ON sp.code = rc.platform WHERE rc.id = ${c}`;
@@ -115,8 +131,11 @@ export async function saveClaims(athleteName: string, claims: { c: number; h: Hi
                 ${h.certificateUrl}, ${cat.url}, ${h.sourceRef})
         ON CONFLICT (race_id, bib, name_raw) DO UPDATE SET athlete_id = EXCLUDED.athlete_id,
             time_official_ms = EXCLUDED.time_official_ms, time_chip_ms = EXCLUDED.time_chip_ms,
-            position = EXCLUDED.position, certificate_url = COALESCE(EXCLUDED.certificate_url, result.certificate_url)`;
+            position = EXCLUDED.position, certificate_url = COALESCE(EXCLUDED.certificate_url, result.certificate_url)
+        WHERE result.athlete_id IS NULL OR result.athlete_id = EXCLUDED.athlete_id
+           OR NOT EXISTS (SELECT 1 FROM athlete o WHERE o.id = result.athlete_id AND o.user_id IS NOT NULL)
+        RETURNING id`.then((r) => (r.length ? saved++ : taken++));
     }
-    return athlete.slug;
+    return { slug: athlete.slug, saved, taken };
   });
 }

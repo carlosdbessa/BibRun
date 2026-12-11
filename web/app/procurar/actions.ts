@@ -5,22 +5,31 @@ import { revalidatePath } from "next/cache";
 import { addCatalogRace, saveClaims } from "@/lib/catalog";
 import { verifyClaim } from "@/lib/claim";
 import { detectLink } from "@/lib/platforms";
+import { currentUser } from "@/lib/auth";
+
+async function requireUser(back: string) {
+  const user = await currentUser();
+  if (!user) redirect(`/entrar?next=${encodeURIComponent(back)}`);
+  return user!;
+}
 
 export async function saveSelected(formData: FormData) {
   const name = String(formData.get("nome") ?? "").trim();
+  const user = await requireUser(`/procurar?nome=${encodeURIComponent(name)}`);
   const claims = formData
     .getAll("h")
     .map((t) => verifyClaim(String(t)))
     .filter((p): p is NonNullable<typeof p> => p !== null);
   if (!name || claims.length === 0) redirect(`/procurar?nome=${encodeURIComponent(name)}&erro=nada`);
-  const slug = await saveClaims(name, claims.map((p) => ({ c: p.c, h: p.h })));
-  revalidatePath(`/atleta/${slug}`);
-  redirect(`/atleta/${slug}?novo=${claims.length}`);
+  const out = await saveClaims(user.id, name, claims.map((p) => ({ c: p.c, h: p.h })));
+  revalidatePath(`/atleta/${out.slug}`);
+  redirect(`/atleta/${out.slug}?novo=${out.saved}${out.taken ? `&ocupadas=${out.taken}` : ""}`);
 }
 
 export async function addLink(formData: FormData) {
   const name = String(formData.get("nome") ?? "").trim();
   const link = String(formData.get("link") ?? "").trim();
+  await requireUser(`/procurar?nome=${encodeURIComponent(name)}#link`);
   const back = (erro: string) => redirect(`/procurar?nome=${encodeURIComponent(name)}&erro=${erro}#link`);
   const det = detectLink(link);
   if (!det) back("link");

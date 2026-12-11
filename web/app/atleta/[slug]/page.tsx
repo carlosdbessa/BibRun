@@ -55,7 +55,7 @@ function groupByMonth(rows: AthleteResult[], withYear: boolean) {
 }
 
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ d?: string; ano?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ d?: string; ano?: string; novo?: string; ocupadas?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -90,6 +90,18 @@ export default async function AthletePage({ params, searchParams }: Props) {
 
   return (
     <>
+      {(sp.novo || sp.ocupadas) && (
+        <div className={`notice ${Number(sp.ocupadas) ? "error" : "ok"}`}>
+          {Number(sp.novo) > 0 && <p>Guardámos {sp.novo} {Number(sp.novo) === 1 ? "prova" : "provas"} no teu perfil.</p>}
+          {Number(sp.ocupadas) > 0 && (
+            <p>
+              {sp.ocupadas} {Number(sp.ocupadas) === 1 ? "prova já está" : "provas já estão"} no perfil de outra pessoa e não
+              {Number(sp.ocupadas) === 1 ? " foi movida" : " foram movidas"}. Se são tuas, escreve-nos pela página de{" "}
+              <Link href="/privacidade">privacidade</Link>.
+            </p>
+          )}
+        </div>
+      )}
       <h1>{athlete.display_name}</h1>
       <p className="muted">
         {results.length} prova(s){clubs.length ? ` · ${clubs.slice(0, 3).join(", ")}` : ""}

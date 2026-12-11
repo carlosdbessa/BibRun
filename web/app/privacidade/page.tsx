@@ -19,6 +19,12 @@ export default function Privacy() {
         Quando procuras o teu nome, consultamos as classificações nesse momento e <b>não guardamos nada</b> dessa pesquisa.
         Só ficam guardadas as provas que marcares como tuas, no teu perfil.
       </p>
+      <h2>A tua conta</h2>
+      <p>
+        Para guardares provas entras com o teu email: recebes um link, sem password. Guardamos o email só para te
+        identificar e para te contactarmos sobre o teu perfil; não aparece no site nem é partilhado. Cada conta tem um
+        único perfil de atleta, e os resultados do teu perfil não podem ser guardados por outra pessoa.
+      </p>
       <h2>De onde vêm</h2>
       <p>
         Cada resultado tem um link para a classificação oficial de origem. As entidades de cronometragem foram

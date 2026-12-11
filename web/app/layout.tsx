@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { athleteOfUser, currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: { default: "BibRun — o teu dorsal em todas as provas", template: "%s · BibRun" },
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
+  const athlete = user ? await athleteOfUser(user.id) : null;
   return (
     <html lang="pt-PT">
       <body>
@@ -18,6 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Bib<span>Run</span>
             </Link>
             <Link href="/procurar" className="toplink">Encontrar as minhas provas</Link>
+            {user ? (
+              <Link href={athlete ? `/atleta/${athlete.slug}` : "/entrar"} className="toplink account">
+                {athlete ? athlete.display_name : "A minha conta"}
+              </Link>
+            ) : (
+              <Link href="/entrar" className="toplink account">Entrar</Link>
+            )}
             <form action="/pesquisa" className="topsearch">
               <input name="q" placeholder="Procurar atleta…" aria-label="Procurar atleta" minLength={3} />
             </form>
