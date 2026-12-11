@@ -94,12 +94,51 @@ export function parseEventsport(rows: EsRow[]): Hit[] {
 
 async function eventsport(race: CatalogRace, name: string): Promise<Hit[]> {
   const base = race.url.replace(/\/$/, "");
+  const raceId = String(race.params.race_id ?? 1);
+  const checkpoint = race.params.checkpoint_id != null ? String(race.params.checkpoint_id) : await eventsportFinalCheckpoint(base);
   const q = new URLSearchParams({
-    race_id: String(race.params.race_id ?? 1), checkpoint_id: String(race.params.checkpoint_id ?? 2),
+    race_id: raceId, checkpoint_id: checkpoint,
     full_category: "", category_id: "0", gender_id: "0", option: "",
   });
-  const rows = await getJson<EsRow[]>(`${base}/default/app/rankinglist?${q}`);
-  return parseEventsport(rows).filter((h) => nameMatches(name, h.name));
+  const text = await getText(`${base}/default/app/rankinglist?${q}`);
+  return parseEventsport(eventsportRows(text)).filter((h) => nameMatches(name, h.name));
+}
+
+/** O ponto de controlo da chegada é a última opção do segundo seletor da página (o 2 pode ser um intermédio). */
+export function eventsportCheckpointFromPage(html: string): string | null {
+  const selects = parse(html).querySelectorAll("select");
+  const opts = selects[1]?.querySelectorAll("option") ?? [];
+  return opts.length ? (opts[opts.length - 1].getAttribute("value") ?? null) : null;
+}
+
+async function eventsportFinalCheckpoint(base: string): Promise<string> {
+  return eventsportCheckpointFromPage(await getText(`${base}/`)) ?? "2";
+}
+
+/**
+ * Resposta do rankinglist. Formato atual (dez/2026): HTML com <label id="rk_html_list">[...JSON...]</label>
+ * e <label id="rk_desqualified">ids,...</label>. Formato antigo: o array JSON solto (às vezes com lixo antes).
+ * Os desclassificados ficam de fora.
+ */
+export function eventsportRows(text: string): EsRow[] {
+  const label = (id: string) => {
+    const m = text.match(new RegExp(`<label[^>]*id=["']${id}["'][^>]*>([\\s\\S]*?)</label>`, "i"));
+    return m ? decodeEntities(m[1]) : null;
+  };
+  const list = label("rk_html_list");
+  if (list != null) {
+    const rows = JSON.parse(list.trim() || "[]") as EsRow[];
+    const dq = new Set((label("rk_desqualified") ?? "").split(",").map((x) => x.trim()).filter(Boolean));
+    return rows.filter((r) => !(r.id != null && dq.has(String(r.id))));
+  }
+  const start = text.search(/[[{]/);
+  return JSON.parse(start > 0 ? text.slice(start) : text) as EsRow[];
+}
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, "&");
 }
 
 // ---------------- SincTime (lista RaceResult) ----------------

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { nameMatches, parseTimeMs, genderFrom, displayName } from "../lib/platforms/common";
 import { parseResults } from "../lib/platforms/runporto";
-import { parseRecordePessoal, parseTimingsense, parseEventsport, parseSinctime } from "../lib/platforms/others";
+import { parseRecordePessoal, parseTimingsense, parseEventsport, parseSinctime, eventsportRows, eventsportCheckpointFromPage } from "../lib/platforms/others";
 import { detectLink } from "../lib/platforms";
 import { parseGlobal, parseProva } from "../lib/platforms/xistarca";
 
@@ -76,5 +76,17 @@ assert.deepEqual([xp[0].name, xp[0].bib, xp[0].club, xp[0].gender, xp[0].positio
   ["Rui Exemplo", "5456", null, "M", 2959, 335, (59 * 60 + 3) * 1000, (56 * 60 + 39) * 1000]);
 assert.deepEqual(detectLink("https://xistarca.pt/historico/13317-sao-silvestre-el-corte-ingles-2025/?q=Rui"),
   { platform: "xistarca", url: "https://xistarca.pt/historico/13317-sao-silvestre-el-corte-ingles-2025/", params: { id: "13317" } });
+
+// EventSport, formato atual: JSON dentro de <label id="rk_html_list">, desclassificados à parte
+const esNew = `<label id="categories_option" class="hidden">1</label>
+<label id="rk_html_list" class="hidden">[{"dorsal":"3022","id":11,"team":"Clube A","name":"Rui","surname":"Exemplo","gender":"M","date":"1990-01-01","time":"00:29:54","time_official":"00:29:53","cat":"S\u00e9niores","mnumpos":1,"pos_cat":1,"pos_gender":1},{"dorsal":"9","id":12,"name":"Ana","surname":"Desclassificada","gender":"F","time":"00:35:00","time_official":"00:34:58","mnumpos":2}]</label>
+<label id="rk_desqualified" class="hidden">12</label>`;
+const esN = parseEventsport(eventsportRows(esNew));
+assert.equal(esN.length, 1);
+assert.deepEqual([esN[0].name, esN[0].bib, esN[0].timeOfficialMs, esN[0].timeChipMs, esN[0].category], ["Rui Exemplo", "3022", (29 * 60 + 54) * 1000, (29 * 60 + 53) * 1000, "Séniores"]);
+assert.ok(!("date" in esN[0]));
+assert.equal(parseEventsport(eventsportRows('1 0[{"name":"A","surname":"B","time":"00:30:00"}]')).length, 1); // formato antigo
+
+assert.equal(eventsportCheckpointFromPage(`<select><option value="1">Corrida 10 Km</option></select><select><option value="1">1</option><option value="2">2</option><option value="3">Final</option></select>`), "3");
 
 console.log("platforms.test.ts: OK");

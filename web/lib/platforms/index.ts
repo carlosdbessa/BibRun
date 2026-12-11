@@ -69,7 +69,7 @@ export function detectLink(raw: string): DetectedLink | null {
     if (key) return { platform: "timingsense", url: raw.trim(), params: { competition: uuid.toLowerCase(), race: decodeURIComponent(key) } };
   }
   if (/eventsport\.(run|net|pt)$/.test(host) && host.split(".").length >= 3) {
-    return { platform: "eventsport", url: `${u.protocol}//${u.host}/`, params: { race_id: 1, checkpoint_id: 2 } };
+    return { platform: "eventsport", url: `${u.protocol}//${u.host}/`, params: { race_id: 1 } }; // chegada lida na página
   }
   if (/xistarca\.pt$/.test(host) && xistarca.matchesUrl(clean)) {
     const id = u.pathname.match(/historico\/(\d+)-/)![1];
