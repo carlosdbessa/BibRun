@@ -2,12 +2,14 @@
 import type { CatalogRace, Hit } from "./common";
 import { SEARCHERS } from "./others";
 import * as runporto from "./runporto";
+import * as xistarca from "./xistarca";
 
 export type { CatalogRace, Hit } from "./common";
 
 const ALL: Record<string, (race: CatalogRace, name: string) => Promise<Hit[]>> = {
   runporto: runporto.search,
   maratonadoporto: runporto.search,
+  xistarca: xistarca.search,
   ...SEARCHERS,
 };
 
@@ -69,6 +71,10 @@ export function detectLink(raw: string): DetectedLink | null {
   if (/eventsport\.(run|net|pt)$/.test(host) && host.split(".").length >= 3) {
     return { platform: "eventsport", url: `${u.protocol}//${u.host}/`, params: { race_id: 1, checkpoint_id: 2 } };
   }
+  if (/xistarca\.pt$/.test(host) && xistarca.matchesUrl(clean)) {
+    const id = u.pathname.match(/historico\/(\d+)-/)![1];
+    return { platform: "xistarca", url: clean.endsWith("/") ? clean : `${clean}/`, params: { id } };
+  }
   const st = u.pathname.match(/evento\/(\d+)/);
   if (/sinctime\.(com|pt)$/.test(host) && st) {
     return { platform: "sinctime", url: `https://www.sinctime.com/evento/${st[1]}/resultados-live`, params: { event: st[1] } };
@@ -77,5 +83,26 @@ export function detectLink(raw: string): DetectedLink | null {
 }
 
 export const SUPPORTED_SITES = [
-  "Runporto", "Maratona do Porto", "Recorde Pessoal", "Xistarca e outras com Timingsense", "EventSport", "SincTime",
+  "Runporto", "Maratona do Porto", "Recorde Pessoal", "Xistarca", "outras com Timingsense", "EventSport", "SincTime",
 ];
+
+/** Pesquisa nas plataformas com pesquisa global: 1 pedido por plataforma, depois só as provas onde o nome aparece. */
+export async function searchGlobal(
+  name: string,
+  lookup: (platform: string, ids: string[]) => Promise<CatalogRace[]>,
+): Promise<RaceSearch[]> {
+  const out: RaceSearch[] = [];
+  try {
+    const rows = await xistarca.searchAll(name);
+    const ids = [...new Set(rows.map((r) => r.provaId))];
+    const races = await lookup("xistarca", ids);
+    out.push(...(await searchRaces(races, name, 4)));
+  } catch (e) {
+    out.push({
+      race: { id: 0, platform: "xistarca", url: "https://xistarca.pt/historico/", params: {}, series_name: null, event_name: "Xistarca",
+        event_date: null, city: null, race_name: "", distance_m: 1, surface: "estrada", homologation: "desconhecido" },
+      hits: [], error: e instanceof Error ? e.message : String(e),
+    });
+  }
+  return out;
+}

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { catalogRaces, catalogStats, MAX_SEARCH } from "@/lib/catalog";
+import { catalogRaces, catalogRacesByIds, catalogStats, MAX_SEARCH } from "@/lib/catalog";
 import { signClaim } from "@/lib/claim";
-import { searchRaces, SUPPORTED_SITES } from "@/lib/platforms";
+import { searchGlobal, searchRaces, SUPPORTED_SITES } from "@/lib/platforms";
 import { formatDate, formatMs, HOMOLOGATION } from "@/lib/format";
 import { addLink, saveSelected } from "./actions";
 
@@ -31,12 +31,19 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
   let results: Awaited<ReturnType<typeof searchRaces>> = [];
   let searched = 0;
   let truncated = false;
+  const globalCount = (await catalogStats({ globalOnly: true })).races;
   if (validName) {
     const all = await catalogRaces({ year: sp.ano, distance: sp.d, only });
     truncated = all.length > MAX_SEARCH;
     const races = all.slice(0, MAX_SEARCH);
     searched = races.length;
-    results = (await searchRaces(races, nome, 6)).filter((r) => r.hits.length > 0 || (only && r.error));
+    const [perRace, global] = await Promise.all([
+      searchRaces(races, nome, 6),
+      only ? Promise.resolve([]) : searchGlobal(nome, (platform, ids) => catalogRacesByIds(platform, ids, { year: sp.ano, distance: sp.d })),
+    ]);
+    results = [...perRace, ...global]
+      .filter((r) => r.hits.length > 0 || ((only || !r.race.id) && r.error))
+      .sort((a, b) => new Date(b.race.event_date ?? 0).getTime() - new Date(a.race.event_date ?? 0).getTime());
   }
   const firstYear = stats.first ? new Date(stats.first).getFullYear() : new Date().getFullYear();
   const years = Array.from({ length: new Date().getFullYear() - firstYear + 1 }, (_, i) => new Date().getFullYear() - i);
@@ -73,7 +80,7 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
         <>
           <h2>
             {results.length === 0
-              ? `Não encontrámos "${nome}" nas ${searched} provas pesquisadas`
+              ? `Não encontrámos "${nome}" nas ${searched + (sp.so ? 0 : globalCount)} provas pesquisadas`
               : `Encontrámos "${nome}" em ${results.length} prova(s)`}
           </h2>
           {truncated && (
@@ -105,7 +112,7 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
                             <tr key={`${race.id}-${i}`}>
                               <td>
                                 <input type="checkbox" name="h" value={signClaim({ c: race.id, q: nome, h, t })}
-                                  defaultChecked={hits.length === 1} aria-label={`${race.event_name}: é minha`} />
+                                  aria-label={`${race.event_name}: é minha`} />
                               </td>
                               <td>
                                 <b>{race.event_name}</b>

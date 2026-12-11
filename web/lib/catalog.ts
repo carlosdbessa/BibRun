@@ -2,6 +2,9 @@ import { sql } from "./db";
 import type { CatalogRace, Hit } from "./platforms/common";
 import { displayName, normName, slugify } from "./platforms/common";
 
+/** Plataformas com pesquisa global por nome: não se consultam prova a prova. */
+export const GLOBAL_PLATFORMS = ["xistarca"];
+
 /** Máximo de provas consultadas numa pesquisa (cada uma é um pedido à plataforma). */
 export const MAX_SEARCH = 150;
 
@@ -15,16 +18,34 @@ export async function catalogRaces(opts: { year?: string | null; distance?: stri
     FROM race_catalog
     WHERE active AND event_date IS NOT NULL
       AND (${only}::int IS NULL OR id = ${only}::int)
+      AND (${only}::int IS NOT NULL OR platform <> ALL(${GLOBAL_PLATFORMS}::text[]))
       AND (${year}::int IS NULL OR extract(year FROM event_date) = ${year}::int)
       AND (${dist}::int IS NULL OR abs(distance_m - ${dist}::int) <= greatest(150, ${dist}::int * 0.03))
     ORDER BY event_date DESC
     LIMIT ${MAX_SEARCH + 1}`;
 }
 
-export async function catalogStats() {
+/** Provas do catálogo de uma plataforma pelos ids da própria plataforma (params.id), com os mesmos filtros. */
+export async function catalogRacesByIds(platform: string, ids: string[], opts: { year?: string | null; distance?: string | null }) {
+  if (ids.length === 0) return [];
+  const year = opts.year && /^\d{4}$/.test(opts.year) ? Number(opts.year) : null;
+  const dist = opts.distance && /^\d+$/.test(opts.distance) ? Number(opts.distance) : null;
+  return sql<CatalogRace[]>`
+    SELECT id, platform, url, params, series_name, event_name, event_date, city, race_name, distance_m,
+           surface::text, homologation::text
+    FROM race_catalog
+    WHERE active AND event_date IS NOT NULL AND platform = ${platform} AND params->>'id' = ANY(${ids}::text[])
+      AND (${year}::int IS NULL OR extract(year FROM event_date) = ${year}::int)
+      AND (${dist}::int IS NULL OR abs(distance_m - ${dist}::int) <= greatest(150, ${dist}::int * 0.03))
+    ORDER BY event_date DESC`;
+}
+
+export async function catalogStats(opts: { globalOnly?: boolean } = {}) {
+  const g = opts.globalOnly ?? false;
   const [row] = await sql<{ races: number; first: Date | null; last: Date | null }[]>`
     SELECT count(*)::int AS races, min(event_date) AS first, max(event_date) AS last
-    FROM race_catalog WHERE active AND event_date IS NOT NULL`;
+    FROM race_catalog WHERE active AND event_date IS NOT NULL
+      AND (NOT ${g}::boolean OR platform = ANY(${GLOBAL_PLATFORMS}::text[]))`;
   return row;
 }
 

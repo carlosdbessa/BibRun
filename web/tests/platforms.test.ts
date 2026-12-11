@@ -4,6 +4,7 @@ import { nameMatches, parseTimeMs, genderFrom, displayName } from "../lib/platfo
 import { parseResults } from "../lib/platforms/runporto";
 import { parseRecordePessoal, parseTimingsense, parseEventsport, parseSinctime } from "../lib/platforms/others";
 import { detectLink } from "../lib/platforms";
+import { parseGlobal, parseProva } from "../lib/platforms/xistarca";
 
 const F = "../ingest/tests/fixtures/";
 const read = (f: string) => readFileSync(F + f, "utf-8");
@@ -59,3 +60,21 @@ assert.deepEqual(detectLink("http://www.sinctime.com/evento/546/resultados-live"
 assert.equal(detectLink("https://www.recordepessoal.pt/resultados?class=5273")?.platform, "recordepessoal");
 assert.equal(detectLink("https://lap2go.com/pt/event/x/results/10KM"), null);
 console.log("OK: todos os testes de parsing passaram");
+
+// Xistarca: pesquisa global e página da prova (estrutura de xistarca.pt/historico)
+const xg = parseGlobal(`<table><thead><tr><th scope="col">Nome</th><th scope="col">Prova</th><th scope="col">Data</th><th scope="col">Pos.</th><th scope="col">Escalão</th><th scope="col">Tempo</th></tr></thead>
+<tbody><tr><th scope="row">RUI EXEMPLO</th><td><a href="https://xistarca.pt/historico/14652-meia-maratona-x-2026/?q=RUI%20EXEMPLO">Meia X 2026</a></td><td>8 nov 2026</td><td>1005</td><td>Vet III M</td><td>2:02:59</td></tr>
+<tr><th scope="row">Rui Exemplo</th><td><a href="https://xistarca.pt/historico/13317-sao-silvestre-2025/?q=Rui%20Exemplo">São Silvestre 2025</a></td><td>14 dez 2025</td><td>2959</td><td>Vet III M</td><td>0:56:39</td></tr></tbody></table>
+<a href="https://xistarca.pt/historico/?q=Rui+Exemplo&pg=2">Seguinte →</a>`);
+assert.equal(xg.rows.length, 2);
+assert.ok(xg.hasNext);
+assert.deepEqual([xg.rows[0].provaId, xg.rows[0].provaUrl, xg.rows[0].position, xg.rows[0].category, xg.rows[0].timeMs],
+  ["14652", "https://xistarca.pt/historico/14652-meia-maratona-x-2026/", 1005, "Vet III M", (2 * 3600 + 2 * 60 + 59) * 1000]);
+const xp = parseProva(`<table><thead><tr><th>Pos.</th><th>Dorsal</th><th>Nome</th><th>Equipa</th><th>Escalão</th><th>Pos. esc.</th><th>Tempo bruto</th><th>Tempo líquido</th></tr></thead>
+<tbody><tr><td>2959</td><td>5456</td><th scope="row">Rui Exemplo</th><td>-</td><td>Vet III M</td><td>335</td><td>0:59:03</td><td>0:56:39</td></tr></tbody></table>`);
+assert.deepEqual([xp[0].name, xp[0].bib, xp[0].club, xp[0].gender, xp[0].position, xp[0].positionCategory, xp[0].timeOfficialMs, xp[0].timeChipMs],
+  ["Rui Exemplo", "5456", null, "M", 2959, 335, (59 * 60 + 3) * 1000, (56 * 60 + 39) * 1000]);
+assert.deepEqual(detectLink("https://xistarca.pt/historico/13317-sao-silvestre-el-corte-ingles-2025/?q=Rui"),
+  { platform: "xistarca", url: "https://xistarca.pt/historico/13317-sao-silvestre-el-corte-ingles-2025/", params: { id: "13317" } });
+
+console.log("platforms.test.ts: OK");
