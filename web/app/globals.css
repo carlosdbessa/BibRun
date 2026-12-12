@@ -165,3 +165,5 @@ tr.editing td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .toplink.nav { margin-left: 0; font-weight: 600; color: var(--ink); }
 .toplink.nav + .topsearch { margin-left: auto; }
 @media (max-width: 640px) { .toplink.nav { font-size: 14px; } }
+.admin-box { padding: 16px; margin: 16px 0; }
+.admin-box p { margin: 4px 0 12px; }

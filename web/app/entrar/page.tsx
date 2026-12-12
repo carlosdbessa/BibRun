@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { athleteOfUser, authConfigured, currentUser, safeNext } from "@/lib/auth";
+import { isAdmin } from "@/lib/records";
 import { sendLink, signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -31,6 +32,13 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
           <p>O teu perfil: <Link href={`/atleta/${athlete.slug}`}>{athlete.display_name}</Link></p>
         ) : (
           <p>Ainda não tens perfil. <Link href="/procurar">Procura as tuas provas</Link> e guarda as que são tuas.</p>
+        )}
+        {isAdmin(user) && (
+          <div className="card admin-box">
+            <b>Administração</b>
+            <p className="muted small">A tua conta tem acesso de administrador.</p>
+            <Link className="btn" href="/admin/recordes">Editar recordes nacionais</Link>
+          </div>
         )}
         <form action={signOut}>
           <button className="btn secondary" type="submit">Sair</button>
