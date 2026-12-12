@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { homeStats } from "@/lib/catalog";
-import { SUPPORTED_SITES } from "@/lib/platforms";
 
 // Dinâmica: o build não depende da base de dados.
 export const dynamic = "force-dynamic";
@@ -27,15 +25,10 @@ export default async function Home() {
     <>
       <section className="hero">
         <h1>Todos os teus resultados, num só sítio.</h1>
-        <p>
-          Procura o teu nome e vê o teu histórico de provas em Portugal e as tuas melhores marcas por distância,
-          separadas entre provas homologadas e não homologadas.
-        </p>
         <form action="/procurar" className="bigsearch">
           <input name="nome" placeholder="O teu nome e apelido" minLength={5} required />
           <button type="submit">Encontrar as minhas provas</button>
         </form>
-        <p className="muted small">Procuramos o teu nome nas classificações oficiais e só guardamos as provas que confirmares.</p>
         <div className="stats">
           <div><b>{pt(stats.races)}</b><span className="muted small">provas no catálogo</span></div>
           {stats.first_year && <div><b>{stats.first_year}</b><span className="muted small">resultados desde</span></div>}
@@ -54,15 +47,6 @@ export default async function Home() {
         ))}
       </ol>
 
-      <h2>Onde procuramos</h2>
-      <p className="muted">Classificações publicadas por:</p>
-      <ul className="sitechips">
-        {SUPPORTED_SITES.map((s) => <li key={s}>{s}</li>)}
-      </ul>
-      <p className="muted small">
-        Falta a tua prova? Na pesquisa podes colar o link da classificação e ela passa a fazer parte do catálogo.
-        {" "}<Link href="/privacidade">Como tratamos os dados</Link>.
-      </p>
     </>
   );
 }

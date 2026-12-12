@@ -20,7 +20,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="brand">
               Chip<span>Run</span>
             </Link>
-            <Link href="/procurar" className="toplink">Encontrar as minhas provas</Link>
             {user ? (
               <Link href={athlete ? `/atleta/${athlete.slug}` : "/entrar"} className="toplink account">
                 {athlete ? athlete.display_name : "A minha conta"}
