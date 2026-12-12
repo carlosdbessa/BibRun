@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-// 1) Proteção por password (Basic Auth) enquanto o BibRun não é lançado.
+// 1) Proteção por password (Basic Auth) enquanto o ChipRun não é lançado.
 //    Ativa quando a variável SITE_PASSWORD existe; o utilizador pode ser qualquer um.
 //    Para abrir o site ao público: apagar SITE_PASSWORD no Vercel e fazer redeploy.
 // 2) Nenhuma página é indexada por motores de pesquisa (X-Robots-Tag), por decisão de privacidade.
@@ -10,7 +10,7 @@ import { createServerClient } from "@supabase/ssr";
 function unauthorized() {
   return new NextResponse("Acesso restrito", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="BibRun", charset="UTF-8"', "X-Robots-Tag": "noindex, nofollow" },
+    headers: { "WWW-Authenticate": 'Basic realm="ChipRun", charset="UTF-8"', "X-Robots-Tag": "noindex, nofollow" },
   });
 }
 

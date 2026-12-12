@@ -1,4 +1,4 @@
--- BibRun — esquema Postgres (v0.1)
+-- ChipRun — esquema Postgres (v0.1)
 -- Princípios:
 --   * Só dados de classificação (nada de data de nascimento).
 --   * Homologação por edição/prova, porque o percurso pode mudar de ano para ano.

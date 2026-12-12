@@ -27,7 +27,7 @@ def _decoders():
     yield zlib.decompress
 
 USER_AGENT = (
-    "BibRun/0.1 (bibrun - agregador de resultados de corrida; contacto: "
+    "ChipRun/0.1 (chiprun - agregador de resultados de corrida; contacto: "
     + os.environ.get("CONTACT_EMAIL", "definir CONTACT_EMAIL")
     + ")"
 )

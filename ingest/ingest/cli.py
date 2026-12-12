@@ -1,4 +1,4 @@
-"""Linha de comandos do importador BibRun.
+"""Linha de comandos do importador ChipRun.
 
 Plataformas:
   eventsport      https://<prova>.eventsport.run                         --race-id N --checkpoint-id N
@@ -99,7 +99,7 @@ def _report(meta: RaceMeta, res: FetchResult) -> None:
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="ingest", description="Importa resultados de provas para o BibRun")
+    ap = argparse.ArgumentParser(prog="ingest", description="Importa resultados de provas para o ChipRun")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     es = sub.add_parser("eventsport", help="<prova>.eventsport.run")

@@ -1,4 +1,4 @@
-# BibRun — esboço v0.1
+# ChipRun — esboço v0.1
 
 *O teu dorsal em todas as provas.*
 

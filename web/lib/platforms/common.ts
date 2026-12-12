@@ -30,7 +30,7 @@ export type CatalogRace = {
   homologation: string;
 };
 
-export const USER_AGENT = `BibRun/0.1 (pesquisa a pedido de um atleta; contacto: ${
+export const USER_AGENT = `ChipRun/0.1 (pesquisa a pedido de um atleta; contacto: ${
   process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "-"
 })`;
 
