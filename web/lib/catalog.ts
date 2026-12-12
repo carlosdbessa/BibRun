@@ -6,7 +6,7 @@ import { displayName, normName, slugify } from "./platforms/common";
 export const GLOBAL_PLATFORMS = ["xistarca"];
 
 /** Máximo de provas consultadas numa pesquisa (cada uma é um pedido à plataforma). */
-export const MAX_SEARCH = 150;
+export const MAX_SEARCH = 300;
 
 export async function catalogRaces(opts: { year?: string | null; distance?: string | null; only?: number | null }) {
   const year = opts.year && /^\d{4}$/.test(opts.year) ? Number(opts.year) : null;

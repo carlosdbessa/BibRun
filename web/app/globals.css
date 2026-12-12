@@ -120,3 +120,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .btn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
 .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 .toplink.account { font-weight: 700; }
+
+.distchips { margin: 8px 0 4px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; }
+.distgroup { scroll-margin-top: 64px; margin-top: 18px; }
+.distgroup h3 { margin: 0 0 8px; }

@@ -22,6 +22,30 @@ const ERRORS: Record<string, string> = {
   campos: "Preenche o nome da prova, a data e a distância.",
 };
 
+const DIST_GROUPS = [
+  { key: "MARATONA", label: "Maratona" },
+  { key: "MEIA", label: "Meia maratona" },
+  { key: "15K", label: "15 km" },
+  { key: "10K", label: "10 km" },
+  { key: "5K", label: "5 km" },
+  { key: "OUTRAS", label: "Outras distâncias" },
+] as const;
+
+function distGroup(m: number): string {
+  if (Math.abs(m - 42195) <= 300) return "MARATONA";
+  if (Math.abs(m - 21097) <= 200) return "MEIA";
+  if (Math.abs(m - 15000) <= 150) return "15K";
+  if (Math.abs(m - 10000) <= 100) return "10K";
+  if (Math.abs(m - 5000) <= 100) return "5K";
+  return "OUTRAS";
+}
+
+function paceOf(ms: number | null | undefined, m: number): string {
+  if (!ms || !m) return "";
+  const s = Math.round(ms / 1000 / (m / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}/km`;
+}
+
 export default async function Procurar({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const user = await currentUser();
@@ -41,13 +65,18 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
     const races = all.slice(0, MAX_SEARCH);
     searched = races.length;
     const [perRace, global] = await Promise.all([
-      searchRaces(races, nome, 6),
+      searchRaces(races, nome, 8),
       only ? Promise.resolve([]) : searchGlobal(nome, (platform, ids) => catalogRacesByIds(platform, ids, { year: sp.ano, distance: sp.d })),
     ]);
     results = [...perRace, ...global]
       .filter((r) => r.hits.length > 0 || ((only || !r.race.id) && r.error))
       .sort((a, b) => new Date(b.race.event_date ?? 0).getTime() - new Date(a.race.event_date ?? 0).getTime());
   }
+  const failed = results.filter((r) => r.error && r.hits.length === 0);
+  const groups = DIST_GROUPS.map((d) => ({
+    ...d,
+    rows: results.flatMap((r) => (distGroup(r.race.distance_m) === d.key ? r.hits.map((h) => ({ race: r.race, h })) : [])),
+  })).filter((g) => g.rows.length > 0);
   const firstYear = stats.first ? new Date(stats.first).getFullYear() : new Date().getFullYear();
   const years = Array.from({ length: new Date().getFullYear() - firstYear + 1 }, (_, i) => new Date().getFullYear() - i);
   const t = Date.now();
@@ -84,7 +113,7 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
           <h2>
             {results.length === 0
               ? `Não encontrámos "${nome}" nas ${searched + (sp.so ? 0 : globalCount)} provas pesquisadas`
-              : `Encontrámos "${nome}" em ${results.length} prova(s)`}
+              : `Encontrámos "${nome}" em ${results.length - failed.length} prova(s)`}
           </h2>
           {truncated && (
             <p className="notice">
@@ -94,51 +123,62 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
           {results.length > 0 && (
             <form action={saveSelected}>
               <input type="hidden" name="nome" value={nome} />
-              <div className="card tablewrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>É minha</th><th>Prova</th><th className="num">Tempo</th><th className="num hide-sm">Pos.</th>
-                      <th className="hide-sm">Dorsal · Escalão</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {results.flatMap(({ race, hits, error }) =>
-                      error && hits.length === 0
-                        ? [
-                            <tr key={`e${race.id}`}>
-                              <td></td>
-                              <td colSpan={4} className="muted">{race.event_name}: não foi possível consultar a plataforma agora ({error}).</td>
-                            </tr>,
-                          ]
-                        : hits.map((h, i) => (
-                            <tr key={`${race.id}-${i}`}>
-                              <td>
-                                <input type="checkbox" name="h" value={signClaim({ c: race.id, q: nome, h, t })}
-                                  aria-label={`${race.event_name}: é minha`} />
-                              </td>
-                              <td>
-                                <b>{race.event_name}</b>
-                                <div className="muted small">
-                                  {race.event_date ? formatDate(race.event_date) : ""} · {race.race_name} · {h.name}
-                                </div>
-                                <div className="badges">
-                                  <span className={HOMOLOGATION[race.homologation].cls}>{HOMOLOGATION[race.homologation].label}</span>
-                                  <a className="badge badge-blue" href={race.url} target="_blank" rel="noopener">Classificação ↗</a>
-                                </div>
-                              </td>
-                              <td className="num">
-                                <b>{formatMs(h.timeChipMs ?? h.timeOfficialMs)}</b>
-                                {h.timeChipMs && h.timeOfficialMs ? <div className="muted small">oficial {formatMs(h.timeOfficialMs)}</div> : null}
-                              </td>
-                              <td className="num hide-sm">{h.position ?? "—"}</td>
-                              <td className="hide-sm">{[h.bib, h.category].filter(Boolean).join(" · ") || "—"}</td>
-                            </tr>
-                          )),
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <nav className="filters distchips" aria-label="Distâncias">
+                {groups.map((g) => (
+                  <a key={g.key} href={`#d-${g.key}`}>
+                    {g.label} <span className="count">{g.rows.length}</span>
+                  </a>
+                ))}
+              </nav>
+              {groups.map((g) => (
+                <section key={g.key} id={`d-${g.key}`} className="distgroup">
+                  <h3>
+                    {g.label} <span className="muted small">· {g.rows.length} {g.rows.length === 1 ? "resultado" : "resultados"}</span>
+                  </h3>
+                  <div className="card tablewrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>É minha</th><th>Prova</th><th className="num">Tempo</th><th className="num hide-sm">Pos.</th>
+                          <th className="hide-sm">Dorsal · Escalão</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {g.rows.map(({ race, h }, i) => (
+                          <tr key={`${race.id}-${i}`}>
+                            <td>
+                              <input type="checkbox" name="h" value={signClaim({ c: race.id, q: nome, h, t })}
+                                aria-label={`${race.event_name}: é minha`} />
+                            </td>
+                            <td>
+                              <b>{race.event_name}</b>
+                              <div className="muted small">
+                                {race.event_date ? formatDate(race.event_date) : ""} · {race.race_name} · {h.name}
+                              </div>
+                              <div className="badges">
+                                <span className={HOMOLOGATION[race.homologation].cls}>{HOMOLOGATION[race.homologation].label}</span>
+                                <a className="badge badge-blue" href={race.url} target="_blank" rel="noopener">Classificação ↗</a>
+                              </div>
+                            </td>
+                            <td className="num">
+                              <b>{formatMs(h.timeChipMs ?? h.timeOfficialMs)}</b>
+                              <div className="muted small">{paceOf(h.timeChipMs ?? h.timeOfficialMs, race.distance_m)}</div>
+                              {h.timeChipMs && h.timeOfficialMs ? <div className="muted small">oficial {formatMs(h.timeOfficialMs)}</div> : null}
+                            </td>
+                            <td className="num hide-sm">{h.position ?? "—"}</td>
+                            <td className="hide-sm">{[h.bib, h.category].filter(Boolean).join(" · ") || "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              ))}
+              {failed.length > 0 && (
+                <p className="notice small">
+                  Não foi possível consultar agora: {failed.map((f) => f.race.event_name).join(", ")}. Tenta de novo mais tarde.
+                </p>
+              )}
               <p className="muted small">
                 Há pessoas com o mesmo nome: confirma o dorsal, o escalão e o tempo antes de marcar. Os resultados ficam
                 ligados à classificação oficial de cada prova.
