@@ -27,7 +27,12 @@ export default async function Home() {
         <h1>Todos os teus resultados, num só sítio.</h1>
         <form action="/procurar" className="bigsearch">
           <input name="nome" placeholder="O teu nome e apelido" minLength={5} required />
-          <button type="submit">Encontrar as minhas provas</button>
+          <button type="submit" className="iconbtn" aria-label="Procurar" title="Procurar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+          </button>
         </form>
         <div className="stats">
           <div><b>{pt(stats.races)}</b><span className="muted small">provas no catálogo</span></div>

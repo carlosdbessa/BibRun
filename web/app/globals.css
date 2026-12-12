@@ -137,4 +137,6 @@ tr.claimed.other { opacity: 0.6; }
 .stepnum { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
 .sitechips { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .sitechips li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 14px; }
-@media (max-width: 640px) { .stats { gap: 18px; flex-wrap: wrap; } .bigsearch { flex-direction: column; } }
+@media (max-width: 640px) { .stats { gap: 18px; flex-wrap: wrap; } }
+.iconbtn { display: inline-grid; place-items: center; padding: 0 18px; flex: 0 0 auto; }
+@media (max-width: 640px) { .bigsearch .iconbtn { padding: 12px; } }
