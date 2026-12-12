@@ -20,7 +20,8 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function saveRecord(form: FormData) {
   const user = await requireAdmin();
   const id = Number(str(form, "id")) || null;
-  const back = (erro: string) => redirect(`/admin/recordes?${id ? `editar=${id}&` : "novo=1&"}erro=${erro}#form`);
+  const from = str(form, "de") === "recordes" ? "de=recordes&" : "";
+  const back = (erro: string) => redirect(`/admin/recordes?${from}${id ? `editar=${id}&` : "novo=1&"}erro=${erro}#form`);
 
   const sex = str(form, "sex");
   const event = str(form, "event");
@@ -82,6 +83,7 @@ export async function saveRecord(form: FormData) {
 
   revalidatePath("/recordes");
   revalidatePath("/admin/recordes");
+  if (str(form, "de") === "recordes") redirect(`/recordes?s=${sex}&ok=1`);
   redirect(`/admin/recordes?ok=${keepHistory ? "batido" : "guardado"}`);
 }
 

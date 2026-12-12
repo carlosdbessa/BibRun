@@ -25,7 +25,7 @@ const OK: Record<string, string> = {
   apagado: "Recorde apagado.",
 };
 
-type SP = { editar?: string; novo?: string; erro?: string; ok?: string };
+type SP = { editar?: string; novo?: string; erro?: string; ok?: string; sex?: string; event?: string; env?: string; de?: string };
 
 export default async function AdminRecordes({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await currentUser();
@@ -57,21 +57,22 @@ export default async function AdminRecordes({ searchParams }: { searchParams: Pr
           {sp.erro && ERROS[sp.erro] && <p className="notice error">{ERROS[sp.erro]}</p>}
           <form action={saveRecord} className="linkform">
             {editing && <input type="hidden" name="id" value={editing.id} />}
+            {sp.de === "recordes" && <input type="hidden" name="de" value="recordes" />}
             <label>
               Sexo
-              <select name="sex" defaultValue={editing?.sex ?? "M"}>
+              <select name="sex" defaultValue={editing?.sex ?? (sp.sex === "F" ? "F" : "M")}>
                 {SEXES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </select>
             </label>
             <label>
               Distância
-              <select name="event" defaultValue={editing?.event ?? "maratona"}>
+              <select name="event" defaultValue={editing?.event ?? (EVENTS.some((e) => e.key === sp.event) ? sp.event : "maratona")}>
                 {EVENTS.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
               </select>
             </label>
             <label>
               Tipo de prova
-              <select name="env" defaultValue={editing?.env ?? "estrada"}>
+              <select name="env" defaultValue={editing?.env ?? (ENVS.some((e) => e.key === sp.env) ? sp.env : "estrada")}>
                 {ENVS.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
               </select>
             </label>
@@ -105,7 +106,7 @@ export default async function AdminRecordes({ searchParams }: { searchParams: Pr
             </label>
             <div className="wide actions">
               <button className="btn" type="submit">Guardar</button>
-              <Link href="/admin/recordes">Cancelar</Link>
+              <Link href={sp.de === "recordes" ? `/recordes?s=${editing?.sex ?? sp.sex ?? "M"}` : "/admin/recordes"}>Cancelar</Link>
             </div>
           </form>
           {editing && (
