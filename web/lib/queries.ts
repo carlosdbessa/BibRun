@@ -26,11 +26,11 @@ export async function searchAthletes(q: string): Promise<AthleteHit[]> {
     LIMIT 50`;
 }
 
-export type Athlete = { id: number; slug: string; display_name: string; gender: string | null; claimed: boolean };
+export type Athlete = { id: number; slug: string; display_name: string; gender: string | null; claimed: boolean; user_id: string | null };
 
 export async function getAthlete(slug: string): Promise<Athlete | null> {
   const rows = await sql<Athlete[]>`
-    SELECT id, slug, display_name, gender, claimed FROM athlete WHERE slug = ${slug} AND NOT hidden`;
+    SELECT id, slug, display_name, gender, claimed, user_id FROM athlete WHERE slug = ${slug} AND NOT hidden`;
   return rows[0] ?? null;
 }
 

@@ -169,3 +169,10 @@ tr.editing td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .admin-box p { margin: 4px 0 12px; }
 .rec-edit { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; margin-top: 6px; }
 .toplink.nav { white-space: nowrap; }
+/* Perfil: retirar provas */
+.results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.results-head h2 { margin-bottom: 12px; }
+.small-btn { padding: 6px 12px; font-size: 13px; }
+.editbar { border-style: solid; border-color: var(--accent); color: var(--ink); margin: 12px 0; position: sticky; top: 64px; z-index: 3; }
+.editbar-actions { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.error-text { color: #c92a2a; font-weight: 600; }

@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getAthlete, getAthleteResults, getBestMarks, type AthleteResult } from "@/lib/queries";
 import { DISTANCE_LABEL, DISTANCE_ORDER, HOMOLOGATION, TRUST, formatDate, formatMs, pace } from "@/lib/format";
+import { currentUser } from "@/lib/auth";
+import { isAdmin } from "@/lib/records";
+import { removeResults } from "./actions";
 
 export const revalidate = 3600;
 
@@ -55,7 +58,7 @@ function groupByMonth(rows: AthleteResult[], withYear: boolean) {
 }
 
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ d?: string; ano?: string; novo?: string; ocupadas?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ d?: string; ano?: string; novo?: string; ocupadas?: string; editar?: string; erro?: string; retiradas?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -77,6 +80,9 @@ export default async function AthletePage({ params, searchParams }: Props) {
 
   // Filtros: distância (?d=HALF) e ano (?ano=2026); agrupado por mês
   const sp = await searchParams;
+  const user = await currentUser();
+  const canEdit = Boolean(user && (athlete.user_id === user.id || isAdmin(user)));
+  const editing = canEdit && sp.editar === "1";
   const dist = sp.d && GROUP_ORDER.includes(sp.d) ? sp.d : null;
   const byGroup = new Map<string, number>();
   for (const r of results) byGroup.set(groupOf(r), (byGroup.get(groupOf(r)) ?? 0) + 1);
@@ -101,6 +107,11 @@ export default async function AthletePage({ params, searchParams }: Props) {
             </p>
           )}
         </div>
+      )}
+      {sp.retiradas && (
+        <p className="notice ok">
+          {Number(sp.retiradas) === 1 ? "Retirámos 1 prova do perfil." : `Retirámos ${sp.retiradas} provas do perfil.`}
+        </p>
       )}
       <h1>{athlete.display_name}</h1>
       <p className="muted">
@@ -137,7 +148,14 @@ export default async function AthletePage({ params, searchParams }: Props) {
         ou confirmado. Usa o tempo chip quando existe.
       </p>
 
-      <h2 id="resultados">Resultados</h2>
+      <div className="results-head">
+        <h2 id="resultados">Resultados</h2>
+        {canEdit && !editing && results.length > 0 && (
+          <Link className="btn secondary small-btn" href={`/atleta/${slug}?editar=1#resultados`} scroll={false}>
+            Retirar provas
+          </Link>
+        )}
+      </div>
 
       <div className="filters" role="tablist" aria-label="Distância">
         <Link href={href(slug, null, ano)} className={!dist ? "on" : ""} scroll={false}>
@@ -182,6 +200,19 @@ export default async function AthletePage({ params, searchParams }: Props) {
 
       {months.length === 0 && <p className="muted">Sem provas para este filtro.</p>}
 
+      <form action={removeResults} id="retirar">
+      <input type="hidden" name="slug" value={slug} />
+      {editing && (
+        <div className="notice editbar">
+          <p>Marca as provas que <b>não são tuas</b> e carrega em Retirar. Deixam de aparecer no perfil e nas melhores marcas.</p>
+          {sp.erro === "nada" && <p className="error-text">Marca pelo menos uma prova.</p>}
+          <div className="editbar-actions">
+            <button className="btn" type="submit">Retirar selecionadas</button>
+            <Link href={`/atleta/${slug}#resultados`} scroll={false}>Cancelar</Link>
+          </div>
+        </div>
+      )}
+
       {months.map((m) => (
         <section key={m.key} className="month">
           <h3>
@@ -191,6 +222,7 @@ export default async function AthletePage({ params, searchParams }: Props) {
             <table>
               <thead>
                 <tr>
+                  {editing && <th aria-label="Retirar"></th>}
                   <th>Data</th><th>Prova</th><th className="num">Tempo</th><th className="num hide-sm">Ritmo</th>
                   <th className="num hide-sm">Pos.</th><th className="hide-sm">Escalão</th><th>Fonte</th>
                 </tr>
@@ -198,6 +230,11 @@ export default async function AthletePage({ params, searchParams }: Props) {
               <tbody>
                 {m.rows.map((r) => (
                   <tr key={r.result_id}>
+                    {editing && (
+                      <td>
+                        <input type="checkbox" name="r" value={r.result_id} aria-label={`Retirar ${r.event_name}`} />
+                      </td>
+                    )}
                     <td>{formatDate(r.event_date)}</td>
                     <td>
                       <Link href={`/prova/${r.race_id}`}>{r.event_name}</Link>
@@ -233,6 +270,7 @@ export default async function AthletePage({ params, searchParams }: Props) {
           </div>
         </section>
       ))}
+      </form>
 
       <p className="notice small" style={{ marginTop: 24 }}>
         Este és tu? Em breve vais poder reclamar o perfil, separar resultados de homónimos e adicionar provas em falta.
