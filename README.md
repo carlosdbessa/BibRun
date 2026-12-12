@@ -130,3 +130,13 @@ Base de dados já criada antes destes conectores? Corre uma vez:
 - [ ] Conector Lap2Go (`api.lap2go.com/Evento-Resultados`) e Timingsense (Xistarca).
 - [ ] Reclamar perfil (login), separar homónimos, adicionar prova em falta com link + certificado.
 - [ ] Lista de provas homologadas da FPA.
+
+## 4. Recordes nacionais
+
+- Página pública: `/recordes` (masculinos/femininos, pista e estrada).
+- Área de admin: `/admin/recordes`. Só entra quem tiver sessão com um email que esteja na variável
+  `ADMIN_EMAILS` (no Vercel; vários emails separados por vírgulas). Para os outros, a página dá 404.
+- Ao gravar um recorde novo para uma distância que já tem recorde, a marca anterior passa para o histórico
+  (desmarcar "Recorde batido" quando for só uma correção).
+- Tabelas: `db/migrations/010_recordes.sql` (cria `national_record` e `national_record_history` e carrega os
+  dados do Recordz).

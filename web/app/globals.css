@@ -145,3 +145,23 @@ tr.claimed.other { opacity: 0.6; }
 .avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0.02em; flex: 0 0 auto; text-decoration: none; }
 .avatar:hover { filter: brightness(1.1); text-decoration: none; }
 @media (max-width: 640px) { .topsearch + .toplink, .topsearch + .avatar { margin-left: auto; } }
+
+/* Recordes nacionais */
+.records-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.records-head .btn { margin-top: 14px; }
+table.records td { padding: 12px; }
+table.records td.dist { font-weight: 700; white-space: nowrap; }
+.rec-mark { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.rec-mark-sm { font-weight: 700; }
+.nowrap { white-space: nowrap; }
+.show-sm { display: none; }
+@media (max-width: 640px) { .show-sm { display: block; } .rec-mark { font-size: 17px; } }
+.admin-form { padding: 4px 20px 20px; margin: 16px 0; }
+.admin-form h2 { margin-top: 16px; }
+.linkform .check, .delete-form .check { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+.linkform .actions { display: flex; align-items: center; gap: 16px; }
+.delete-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+tr.editing td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.toplink.nav { margin-left: 0; font-weight: 600; color: var(--ink); }
+.toplink.nav + .topsearch { margin-left: auto; }
+@media (max-width: 640px) { .toplink.nav { font-size: 14px; } }

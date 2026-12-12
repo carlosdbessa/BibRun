@@ -20,6 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="brand">
               Chip<span>Run</span>
             </Link>
+            <Link href="/recordes" className="toplink nav">Recordes</Link>
             <form action="/pesquisa" className="topsearch">
               <input name="q" placeholder="Procurar atleta…" aria-label="Procurar atleta" minLength={3} />
             </form>
