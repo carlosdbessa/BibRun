@@ -97,7 +97,7 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
       </p>
 
       <form action="/procurar" className="searchform">
-        <input name="nome" defaultValue={nome} placeholder="Nome e apelido (ex.: Carlos Bessa)" required minLength={5} />
+        <input name="nome" defaultValue={nome} placeholder="Nome e apelido" required minLength={5} />
         <select name="d" defaultValue={sp.d ?? ""} aria-label="Distância">
           {DISTANCES.map(([v, l]) => (
             <option key={v} value={v}>{l}</option>

@@ -128,3 +128,13 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 tr.claimed.mine td { background: color-mix(in srgb, #2e7d32 6%, transparent); }
 tr.claimed.other { opacity: 0.6; }
 .badge-green { border: 1px solid #2e7d32; color: #1b5e20; white-space: nowrap; }
+
+/* Página inicial */
+.steps { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.step b { display: block; margin: 8px 0 4px; font-size: 16px; }
+.step p { margin: 0; font-size: 14px; }
+.stepnum { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+.sitechips { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.sitechips li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 14px; }
+@media (max-width: 640px) { .stats { gap: 18px; flex-wrap: wrap; } .bigsearch { flex-direction: column; } }

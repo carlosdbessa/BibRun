@@ -49,6 +49,16 @@ export async function catalogStats(opts: { globalOnly?: boolean } = {}) {
   return row;
 }
 
+/** Números da página inicial: dimensão do catálogo onde procuramos. */
+export async function homeStats() {
+  const [row] = await sql<{ races: number; first_year: number | null; platforms: number }[]>`
+    SELECT count(*)::int AS races,
+           extract(year FROM min(event_date))::int AS first_year,
+           count(DISTINCT platform)::int AS platforms
+    FROM race_catalog WHERE active AND event_date IS NOT NULL`;
+  return row;
+}
+
 export async function addCatalogRace(r: {
   platform: string; url: string; params: Record<string, string | number>; event_name: string; event_date: string;
   city: string | null; race_name: string; distance_m: number;
