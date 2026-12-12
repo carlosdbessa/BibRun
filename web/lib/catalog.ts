@@ -139,3 +139,34 @@ export async function saveClaims(userId: string, athleteName: string, claims: { 
     return { slug: athlete.slug, saved, taken };
   });
 }
+
+export type ClaimState = "mine" | "other" | null;
+
+/**
+ * Para cada resultado encontrado na pesquisa, diz se já está guardado: no perfil da conta ("mine"),
+ * no perfil de outra conta ("other") ou em nenhum (null). Reconhece pela data da edição, pela distância
+ * e pelo dorsal (ou, sem dorsal, pelo nome) — funciona também para resultados importados.
+ */
+export async function claimStates(
+  items: { date: string; distance_m: number; bib: string | null; name: string }[],
+  userId: string | null,
+): Promise<ClaimState[]> {
+  if (items.length === 0) return [];
+  const dates = [...new Set(items.map((i) => i.date))];
+  const bibs = [...new Set(items.map((i) => i.bib).filter((b): b is string => Boolean(b)))];
+  const names = [...new Set(items.map((i) => i.name))];
+  const rows = await sql<{ bib: string | null; name_raw: string; event_date: Date; distance_m: number; user_id: string | null }[]>`
+    SELECT r.bib, r.name_raw, e.event_date, ra.distance_m, a.user_id
+    FROM result r JOIN race ra ON ra.id = r.race_id JOIN event e ON e.id = ra.event_id JOIN athlete a ON a.id = r.athlete_id
+    WHERE e.event_date = ANY(${dates}::date[]) AND (r.bib = ANY(${bibs}::text[]) OR r.name_raw = ANY(${names}::text[]))`;
+  return items.map((it) => {
+    const m = rows.find((r) => {
+      const sameDate = new Date(r.event_date).toISOString().slice(0, 10) === it.date;
+      const sameDist = Math.abs(r.distance_m - it.distance_m) <= Math.max(150, it.distance_m * 0.03);
+      const samePerson = it.bib && r.bib ? r.bib === it.bib : normName(r.name_raw) === normName(it.name);
+      return sameDate && sameDist && samePerson;
+    });
+    if (!m || !m.user_id) return null;
+    return m.user_id === userId ? "mine" : "other";
+  });
+}

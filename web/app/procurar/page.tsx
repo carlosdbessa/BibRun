@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { athleteOfUser, currentUser } from "@/lib/auth";
-import { catalogRaces, catalogRacesByIds, catalogStats, MAX_SEARCH } from "@/lib/catalog";
+import { catalogRaces, catalogRacesByIds, catalogStats, claimStates, MAX_SEARCH } from "@/lib/catalog";
 import { signClaim } from "@/lib/claim";
 import { searchGlobal, searchRaces, SUPPORTED_SITES } from "@/lib/platforms";
 import { formatDate, formatMs, HOMOLOGATION } from "@/lib/format";
@@ -73,9 +73,16 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
       .sort((a, b) => new Date(b.race.event_date ?? 0).getTime() - new Date(a.race.event_date ?? 0).getTime());
   }
   const failed = results.filter((r) => r.error && r.hits.length === 0);
+  const flat = results.flatMap((r) => (r.race.event_date ? r.hits.map((h) => ({ race: r.race, h })) : []));
+  const states = await claimStates(
+    flat.map(({ race, h }) => ({ date: new Date(race.event_date!).toISOString().slice(0, 10), distance_m: race.distance_m, bib: h.bib, name: h.name })),
+    user?.id ?? null,
+  );
+  const rowsAll = flat.map((x, i) => ({ ...x, state: states[i] }));
+  const alreadyMine = rowsAll.filter((x) => x.state === "mine").length;
   const groups = DIST_GROUPS.map((d) => ({
     ...d,
-    rows: results.flatMap((r) => (distGroup(r.race.distance_m) === d.key ? r.hits.map((h) => ({ race: r.race, h })) : [])),
+    rows: rowsAll.filter((x) => distGroup(x.race.distance_m) === d.key),
   })).filter((g) => g.rows.length > 0);
   const firstYear = stats.first ? new Date(stats.first).getFullYear() : new Date().getFullYear();
   const years = Array.from({ length: new Date().getFullYear() - firstYear + 1 }, (_, i) => new Date().getFullYear() - i);
@@ -123,6 +130,11 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
           {results.length > 0 && (
             <form action={saveSelected}>
               <input type="hidden" name="nome" value={nome} />
+              {alreadyMine > 0 && (
+                <p className="notice ok small">
+                  {alreadyMine} {alreadyMine === 1 ? "destas provas já está" : "destas provas já estão"} no teu perfil — estão assinaladas com ✓.
+                </p>
+              )}
               <nav className="filters distchips" aria-label="Distâncias">
                 {groups.map((g) => (
                   <a key={g.key} href={`#d-${g.key}`}>
@@ -144,11 +156,20 @@ export default async function Procurar({ searchParams }: { searchParams: Promise
                         </tr>
                       </thead>
                       <tbody>
-                        {g.rows.map(({ race, h }, i) => (
-                          <tr key={`${race.id}-${i}`}>
+                        {g.rows.map(({ race, h, state }, i) => (
+                          <tr key={`${race.id}-${i}`} className={state ? `claimed ${state}` : undefined}>
                             <td>
-                              <input type="checkbox" name="h" value={signClaim({ c: race.id, q: nome, h, t })}
-                                aria-label={`${race.event_name}: é minha`} />
+                              {state === "mine" ? (
+                                <span className="badge badge-green" title="Esta prova já está no teu perfil">✓ No teu perfil</span>
+                              ) : state === "other" ? (
+                                <>
+                                  <input type="checkbox" disabled aria-label={`${race.event_name}: no perfil de outra pessoa`} />
+                                  <div className="muted small">No perfil de outra pessoa</div>
+                                </>
+                              ) : (
+                                <input type="checkbox" name="h" value={signClaim({ c: race.id, q: nome, h, t })}
+                                  aria-label={`${race.event_name}: é minha`} />
+                              )}
                             </td>
                             <td>
                               <b>{race.event_name}</b>
