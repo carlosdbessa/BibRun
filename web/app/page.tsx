@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <>
       <section className="home">
-        <h1>Todos os teus resultados, num só sítio.</h1>
+        <h1>Todos os teus resultados, num só lugar</h1>
 
         {/* A pesquisa é um dorsal: o nome escreve-se onde o atleta o veria impresso. */}
         <form action="/procurar" className="bib">
