@@ -3,6 +3,7 @@ import type { CatalogRace, Hit } from "./common";
 import { SEARCHERS } from "./others";
 import * as runporto from "./runporto";
 import * as xistarca from "./xistarca";
+import * as aspxgrid from "./aspxgrid";
 
 export type { CatalogRace, Hit } from "./common";
 
@@ -10,6 +11,7 @@ const ALL: Record<string, (race: CatalogRace, name: string) => Promise<Hit[]>> =
   runporto: runporto.search,
   maratonadoporto: runporto.search,
   xistarca: xistarca.search,
+  aspxgrid: aspxgrid.search,
   ...SEARCHERS,
 };
 
@@ -74,6 +76,9 @@ export function detectLink(raw: string): DetectedLink | null {
   if (/xistarca\.pt$/.test(host) && xistarca.matchesUrl(clean)) {
     const id = u.pathname.match(/historico\/(\d+)-/)![1];
     return { platform: "xistarca", url: clean.endsWith("/") ? clean : `${clean}/`, params: { id } };
+  }
+  if (/\/results\/forms\/[a-z]{2}\/classificacao[^/]*\.aspx$/i.test(u.pathname)) {
+    return { platform: "aspxgrid", url: clean, params: {} };
   }
   const st = u.pathname.match(/evento\/(\d+)/);
   if (/sinctime\.(com|pt)$/.test(host) && st) {

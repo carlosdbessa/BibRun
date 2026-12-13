@@ -4,18 +4,9 @@ import { homeStats } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  {
-    t: "Procura o teu nome",
-    d: "Pesquisamos nas classificações oficiais das empresas de cronometragem, ao vivo, sem precisares de criar conta.",
-  },
-  {
-    t: "Confirma as tuas provas",
-    d: "Marcas “É minha” nas provas que são tuas. Só essas ficam guardadas — homónimos não entram no teu perfil.",
-  },
-  {
-    t: "Mostra as tuas marcas",
-    d: "O teu perfil junta o melhor tempo em cada distância e indica se a prova é homologada — útil para pedir a box de partida.",
-  },
+  { t: "Procura o teu nome", d: "Vemos as classificações oficiais na hora. Não precisas de conta." },
+  { t: "Confirma as tuas provas", d: "Marcas as que são tuas. Só essas ficam no teu perfil." },
+  { t: "Mostra as tuas marcas", d: "O melhor tempo em cada distância, com a indicação de prova homologada." },
 ];
 
 export default async function Home() {
@@ -23,35 +14,47 @@ export default async function Home() {
   const pt = (n: number) => n.toLocaleString("pt-PT");
   return (
     <>
-      <section className="hero">
+      <section className="home">
         <h1>Todos os teus resultados, num só sítio.</h1>
-        <form action="/procurar" className="bigsearch">
-          <input name="nome" placeholder="O teu nome e apelido" minLength={5} required />
-          <button type="submit" className="iconbtn" aria-label="Procurar" title="Procurar">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="16.5" y1="16.5" x2="21" y2="21" />
-            </svg>
-          </button>
+
+        {/* A pesquisa é um dorsal: o nome escreve-se onde o atleta o veria impresso. */}
+        <form action="/procurar" className="bib">
+          <span className="pin tl" aria-hidden="true" />
+          <span className="pin tr" aria-hidden="true" />
+          <span className="pin bl" aria-hidden="true" />
+          <span className="pin br" aria-hidden="true" />
+          <div className="bib-band" aria-hidden="true">ChipRun<small>Provas de estrada em Portugal</small></div>
+          <div className="bib-body">
+            <label htmlFor="nome">Nome e apelido</label>
+            <input id="nome" name="nome" placeholder="O teu nome" autoComplete="name" minLength={5} required />
+          </div>
+          <div className="bib-foot">
+            <button type="submit">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
+              Procurar provas
+            </button>
+          </div>
         </form>
-        <div className="stats">
-          <div><b>{pt(stats.races)}</b><span className="muted small">provas no catálogo</span></div>
-          {stats.first_year && <div><b>{stats.first_year}</b><span className="muted small">resultados desde</span></div>}
-          <div><b>{pt(stats.platforms)}</b><span className="muted small">plataformas de cronometragem</span></div>
-        </div>
+
+        <p className="coverage">
+          Procuramos em {pt(stats.races)} provas
+          {stats.first_year ? ` de ${stats.first_year} a ${new Date().getFullYear()}` : ""}, nas classificações publicadas
+          por {pt(stats.platforms)} plataformas de cronometragem.
+        </p>
       </section>
 
-      <h2>Como funciona</h2>
-      <ol className="steps">
+      <ol className="how">
         {STEPS.map((s, i) => (
-          <li key={s.t} className="step">
-            <span className="stepnum">{i + 1}</span>
+          <li key={s.t}>
+            <span className="n" aria-hidden="true">{i + 1}</span>
             <b>{s.t}</b>
-            <p className="muted">{s.d}</p>
+            <p>{s.d}</p>
           </li>
         ))}
       </ol>
-
     </>
   );
 }
