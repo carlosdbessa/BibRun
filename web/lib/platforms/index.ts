@@ -4,6 +4,7 @@ import { SEARCHERS } from "./others";
 import * as runporto from "./runporto";
 import * as xistarca from "./xistarca";
 import * as aspxgrid from "./aspxgrid";
+import * as valencia from "./valencia";
 
 export type { CatalogRace, Hit } from "./common";
 
@@ -12,6 +13,7 @@ const ALL: Record<string, (race: CatalogRace, name: string) => Promise<Hit[]>> =
   maratonadoporto: runporto.search,
   xistarca: xistarca.search,
   aspxgrid: aspxgrid.search,
+  valencia: valencia.search,
   ...SEARCHERS,
 };
 
@@ -80,6 +82,11 @@ export function detectLink(raw: string): DetectedLink | null {
   if (/\/results\/forms\/[a-z]{2}\/classificacao[^/]*\.aspx$/i.test(u.pathname)) {
     return { platform: "aspxgrid", url: clean, params: {} };
   }
+  if (/valenciaciudaddelrunning\.com$/.test(host) && /(maraton|medio-maraton)(-buscar)?\.php$/.test(u.pathname)) {
+    const page = u.pathname.replace(/(-buscar)?\.php$/, "-buscar.php");
+    const y = u.searchParams.get("y");
+    return { platform: "valencia", url: `${u.protocol}//${u.host}${page}${y ? `?y=${y}` : ""}`, params: {} };
+  }
   const st = u.pathname.match(/evento\/(\d+)/);
   if (/sinctime\.(com|pt)$/.test(host) && st) {
     return { platform: "sinctime", url: `https://www.sinctime.com/evento/${st[1]}/resultados-live`, params: { event: st[1] } };
@@ -89,6 +96,7 @@ export function detectLink(raw: string): DetectedLink | null {
 
 export const SUPPORTED_SITES = [
   "Runporto", "Maratona do Porto", "Recorde Pessoal", "Xistarca", "outras com Timingsense", "EventSport", "SincTime",
+  "Meia Maratona de Setúbal", "Maratona e Meia Maratona de Valência",
 ];
 
 /** Pesquisa nas plataformas com pesquisa global: 1 pedido por plataforma, depois só as provas onde o nome aparece. */
