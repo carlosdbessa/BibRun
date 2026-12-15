@@ -5,6 +5,7 @@ import * as runporto from "./runporto";
 import * as xistarca from "./xistarca";
 import * as aspxgrid from "./aspxgrid";
 import * as valencia from "./valencia";
+import * as mikatiming from "./mikatiming";
 
 export type { CatalogRace, Hit } from "./common";
 
@@ -14,6 +15,7 @@ const ALL: Record<string, (race: CatalogRace, name: string) => Promise<Hit[]>> =
   xistarca: xistarca.search,
   aspxgrid: aspxgrid.search,
   valencia: valencia.search,
+  mikatiming: mikatiming.search,
   ...SEARCHERS,
 };
 
@@ -96,7 +98,7 @@ export function detectLink(raw: string): DetectedLink | null {
 
 export const SUPPORTED_SITES = [
   "Runporto", "Maratona do Porto", "Recorde Pessoal", "Xistarca", "outras com Timingsense", "EventSport", "SincTime",
-  "Meia Maratona de Setúbal", "Maratona e Meia Maratona de Valência",
+  "Meia Maratona de Setúbal", "Maratona e Meia Maratona de Valência", "Maratona e Meia Maratona de Berlim",
 ];
 
 /** Pesquisa nas plataformas com pesquisa global: 1 pedido por plataforma, depois só as provas onde o nome aparece. */

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx tests/platforms.test.ts && tsx tests/records.test.ts && tsx tests/discovery.test.ts && tsx tests/aspxgrid.test.ts && tsx tests/valencia.test.ts"
+    "test": "tsx tests/platforms.test.ts && tsx tests/records.test.ts && tsx tests/discovery.test.ts && tsx tests/aspxgrid.test.ts && tsx tests/valencia.test.ts && tsx tests/mikatiming.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
