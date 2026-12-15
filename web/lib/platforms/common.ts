@@ -43,7 +43,24 @@ export async function getText(url: string, init: RequestInit = {}, revalidate = 
     next: { revalidate },
   } as RequestInit);
   if (!res.ok) throw new Error(`${res.status} em ${url}`);
-  return res.text();
+  return decodeBody(await res.arrayBuffer(), res.headers.get("content-type"));
+}
+
+/**
+ * Descodifica a resposta com o charset certo. Algumas plataformas (ex.: Setúbal) respondem em ISO-8859-1;
+ * ler como UTF-8 estraga os acentos ("João" → "Jo�o") e o nome deixa de bater.
+ */
+export function decodeBody(buf: ArrayBuffer, contentType: string | null): string {
+  let charset = contentType?.match(/charset=["']?([\w-]+)/i)?.[1]?.toLowerCase() ?? null;
+  if (!charset) {
+    const head = new TextDecoder("latin1").decode(buf.slice(0, 2048));
+    charset = head.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1]?.toLowerCase() ?? "utf-8";
+  }
+  try {
+    return new TextDecoder(charset).decode(buf);
+  } catch {
+    return new TextDecoder("utf-8").decode(buf);
+  }
 }
 
 export async function getJson<T = unknown>(url: string, init: RequestInit = {}, revalidate = 86400): Promise<T> {

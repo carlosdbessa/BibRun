@@ -98,7 +98,7 @@ export function detectLink(raw: string): DetectedLink | null {
 
 export const SUPPORTED_SITES = [
   "Runporto", "Maratona do Porto", "Recorde Pessoal", "Xistarca", "outras com Timingsense", "EventSport", "SincTime",
-  "Meia Maratona de Setúbal", "Maratona e Meia Maratona de Valência", "Maratona e Meia Maratona de Berlim",
+  "Meia Maratona de Setúbal", "Maratona e Meia Maratona de Valência",
 ];
 
 /** Pesquisa nas plataformas com pesquisa global: 1 pedido por plataforma, depois só as provas onde o nome aparece. */

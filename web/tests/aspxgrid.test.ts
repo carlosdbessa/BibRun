@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { parseGrid, formState, searchTerm, hasPage } from "../lib/platforms/aspxgrid";
 import { detectLink } from "../lib/platforms";
+import { decodeBody } from "../lib/platforms/common";
 
 const page = "https://www.alegromeiamaratonadesetubal.pt/results/forms/pt/classificacao_meia.aspx";
 const html = `<form><input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="abc" />
@@ -26,4 +27,9 @@ assert.equal(searchTerm("Carlos Bessa"), "bessa");
 assert.deepEqual(detectLink(page), { platform: "aspxgrid", url: page, params: {} });
 assert.ok(hasPage(`<a href="javascript:__doPostBack('myGridView','Page$2')">2</a>`, 2));
 assert.ok(!hasPage(html, 2));
+// ISO-8859-1 (Setúbal): "João" tem de chegar intacto
+const latin = Uint8Array.from([0x4a, 0x6f, 0xe3, 0x6f]).buffer;
+assert.equal(decodeBody(latin, "text/html; charset=iso-8859-1"), "João");
+assert.equal(decodeBody(new TextEncoder().encode("João").buffer as ArrayBuffer, "text/html; charset=utf-8"), "João");
+assert.equal(decodeBody(new TextEncoder().encode('<meta charset="utf-8">João').buffer as ArrayBuffer, "text/html"), '<meta charset="utf-8">João');
 console.log("aspxgrid: ok");
